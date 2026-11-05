@@ -440,11 +440,17 @@ def push_combo_to_sheets(combo_nombre, combo_codigo, bandejas, lote, ingrediente
         # 1. Registrar Egresos (Ingredientes pesados consumidos)
         for ing in ingredientes_pesados:
             corte_nombre = ing.get("corte", "")
+            corte_base = ing.get("corte_base", "")
             codigo_ing = ProcesadorDatos().obtener_codigo(corte_nombre)
             peso_real = float(ing.get("peso_real", 0.0))
             peso_total_ingredientes += peso_real
             desvio = ing.get("desvio_pct", 0.0)
-            nota = f"Consumo Combo ({desvio:+.1f}%)" if desvio != 0.0 else "Consumo Combo"
+            detalles_nota = []
+            if corte_base and corte_base != corte_nombre:
+                detalles_nota.append(f"Sustituto de {corte_base}")
+            if desvio != 0.0:
+                detalles_nota.append(f"{desvio:+.1f}%")
+            nota = f"Consumo Combo ({', '.join(detalles_nota)})" if detalles_nota else "Consumo Combo"
             
             # Columnas: Timestamp, Movimiento/Proceso, Corte, CODIGO, Peso, Operador, Lote, Motivo D
             filas_a_agregar.append([
@@ -492,6 +498,98 @@ def push_combo_to_sheets(combo_nombre, combo_codigo, bandejas, lote, ingrediente
     except Exception as e:
         error_msg = f"Error Cloud Combo: {e}"
         print(f"Error al enviar combo a Sheets: {e}")
+        if callback_error:
+            callback_error(error_msg)
+        return False, error_msg
+
+
+def push_desarme_to_sheets(combo_nombre, combo_codigo, bandejas, lote, peso_bandejas_egreso, ingredientes_recuperados, merma_desarme, operador, callback_error=None):
+    """
+    Sincroniza el desarme / desconversión de bandejas sobrantes en Google Sheets.
+    Registra el Egreso de las bandejas cerradas de combo y el Ingreso de los cortes individuales recuperados.
+    """
+    if not is_connected():
+        return False, "Sin conexión."
+    
+    if not os.path.exists(CREDENTIALS_FILE):
+        return False, "Falta credenciales."
+    
+    try:
+        creds = ServiceAccountCredentials.from_json_keyfile_name(CREDENTIALS_FILE, SCOPES)
+        client = gspread.authorize(creds)
+        spreadsheet = client.open_by_key(SHEET_ID)
+        
+        local_activo = load_local_config()
+        ahora = datetime.now().strftime("%d/%m/%Y %H:%M:%S")
+        
+        filas_a_agregar = []
+        
+        # 1. Registrar Egreso (Combo desarmado / bandejas cerradas sobrantes)
+        filas_a_agregar.append([
+            ahora,
+            "Egreso",
+            combo_nombre,
+            combo_codigo,
+            f"{peso_bandejas_egreso:.2f}",
+            operador,
+            lote,
+            f"Desarme {int(round(bandejas))} bandejas sobrantes"
+        ])
+        
+        # 2. Registrar Ingreso (Cortes individuales recuperados a batea)
+        lote_recuperado = generar_lote_resultante(lote)
+        for ing in ingredientes_recuperados:
+            corte_nombre = ing.get("corte", "")
+            corte_base = ing.get("corte_base", "")
+            codigo_ing = ProcesadorDatos().obtener_codigo(corte_nombre)
+            peso_real = float(ing.get("peso_real", 0.0))
+            nota = f"Recuperado Desarme (Sustituto de {corte_base})" if (corte_base and corte_base != corte_nombre) else "Recuperado Desarme Combo"
+            
+            filas_a_agregar.append([
+                ahora,
+                "Ingreso",
+                corte_nombre,
+                codigo_ing,
+                f"{peso_real:.2f}",
+                operador,
+                lote_recuperado,
+                nota
+            ])
+            
+        # 3. Si hubo merma de desarme (exudado de líquidos/film), registrar como Merma
+        if merma_desarme > 0.001:
+            filas_a_agregar.append([
+                ahora,
+                "Merma",
+                f"Merma Desarme {combo_nombre}",
+                combo_codigo,
+                f"{merma_desarme:.2f}",
+                operador,
+                lote,
+                "Merma exudado/film desarme"
+            ])
+            
+        # 4. Escribir en la hoja del local activo
+        if filas_a_agregar:
+            ws_local = None
+            try:
+                ws_local = spreadsheet.worksheet(local_activo)
+            except Exception:
+                for ws in spreadsheet.worksheets():
+                    if ws.title.strip().upper() == local_activo.strip().upper():
+                        ws_local = ws
+                        break
+                if not ws_local:
+                    ws_local = spreadsheet.add_worksheet(title=local_activo, rows="1000", cols="10")
+                    headers = ['Marca Temporal', 'Proceso', 'Corte', 'Codigo', 'Peso', 'Operario', 'Lote', 'Motivo D']
+                    ws_local.append_row(headers)
+                    
+            ws_local.append_rows(filas_a_agregar)
+            
+        return True, "Sincronización Cloud de desarme exitosa."
+    except Exception as e:
+        error_msg = f"Error Cloud Desarme: {e}"
+        print(f"Error al enviar desarme a Sheets: {e}")
         if callback_error:
             callback_error(error_msg)
         return False, error_msg

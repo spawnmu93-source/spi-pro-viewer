@@ -52,7 +52,7 @@ class ScreenStreamer:
         self.running = True
         self.thread = threading.Thread(target=self._stream_loop, daemon=True)
         self.thread.start()
-        print(f"🎥 Transmisión de pantalla activada para: {self.store_name}")
+        print(f"[STREAM] Transmisión de pantalla activada para: {self.store_name}")
 
     def stop(self):
         self.running = False

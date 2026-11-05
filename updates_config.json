@@ -1,7 +1,7 @@
 {
-    "latest_version": "1.9.8",
+    "latest_version": "2.0.0",
     "mandatory": true,
-    "changelog": "Versión 1.9.8: Corrección integral de layout táctil según METODO.md (anclaje inferior de botones FINALIZAR/TOTALES, tabla adaptativa en Ventana 2, 3 columnas de cortes y blindaje de popups de ajustes y diagnóstico).",
-    "vertical_filename": "Instalador_SPI_Despiece_V1.9.8_Vertical.exe",
-    "horizontal_filename": "Instalador_SPI_Despiece_V1.9.8_Horizontal.exe"
+    "changelog": "Versión 2.0.0: Módulo maestro de Combos y Despiece con tolerancia dinámica (±10% vs ±5%), facturación por peso, matriz de sustitución oficial de Ventas, normalización según CODIGOS.csv, y módulo simétrico de Desarme de bandejas sobrantes.",
+    "vertical_filename": "Instalador_SPI_Despiece_V2.0.0_Vertical.exe",
+    "horizontal_filename": "Instalador_SPI_Despiece_V2.0.0_Horizontal.exe"
 }
