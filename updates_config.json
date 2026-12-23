@@ -1,7 +1,7 @@
 {
-    "latest_version": "2.1.1",
+    "latest_version": "2.1.2",
     "mandatory": true,
-    "changelog": "Versión 2.1.1: Corrección de botonera inferior en Despiece (botón ✕ BORRAR y FINALIZAR PROCESO 100% visibles sin recorte en pantallas verticales 768x1366), más todas las mejoras de v2.1.0 (menú previo de Lote/Proceso, reemplazo por pulsación larga 0,6s, alarma de merma >1,5%, Costilla, Costillar Completo y Huesos).",
-    "vertical_filename": "Instalador_SPI_Despiece_V2.1.1_Vertical.exe",
-    "horizontal_filename": "Instalador_SPI_Despiece_V2.1.1_Horizontal.exe"
+    "changelog": "Versión 2.1.2: Corrección de cálculo de bandejas estimadas y pesos teóricos cuando el corte pivote usa un sustituto compartido (ej. Vacío de cerdo sustituyendo Tapa de asado vs Matambre), evitando falsas alertas de tolerancia y desvíos; incluye todas las mejoras de v2.1.1.",
+    "vertical_filename": "Instalador_SPI_Despiece_V2.1.2_Vertical.exe",
+    "horizontal_filename": "Instalador_SPI_Despiece_V2.1.2_Horizontal.exe"
 }
