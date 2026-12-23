@@ -1,7 +1,7 @@
 {
-    "latest_version": "2.0.0",
+    "latest_version": "2.1.0",
     "mandatory": true,
-    "changelog": "Versión 2.0.0: Módulo maestro de Combos y Despiece con tolerancia dinámica (±10% vs ±5%), facturación por peso, matriz de sustitución oficial de Ventas, normalización según CODIGOS.csv, y módulo simétrico de Desarme de bandejas sobrantes.",
-    "vertical_filename": "Instalador_SPI_Despiece_V2.0.0_Vertical.exe",
-    "horizontal_filename": "Instalador_SPI_Despiece_V2.0.0_Horizontal.exe"
+    "changelog": "Versión 2.1.0: Menú previo de Lote y selección de proceso (Despiece, Armado de Combos, Desarme de Combos), menú táctil por pulsación larga (0,6s) sin botón CAMBIAR, botón Modificar Bandejas agrandado, alarma preventiva de merma (>1,5%) y saldo en vivo, transformaciones de Costilla, Costillar Completo y Huesos (en reemplazo de Bolsón Canino), mejoras UX/UI, soporte multi-monitor e ícono SPI en ventanas.",
+    "vertical_filename": "Instalador_SPI_Despiece_V2.1.0_Vertical.exe",
+    "horizontal_filename": "Instalador_SPI_Despiece_V2.1.0_Horizontal.exe"
 }
